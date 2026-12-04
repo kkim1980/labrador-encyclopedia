@@ -1,0 +1,106 @@
+
+<section id="quiz" class="page">
+  <h2 class="sec-title"><span class="emoji">🏆</span> 래브라도 박사 퀴즈!</h2>
+  <p class="lead">지금까지 배운 걸 잘 기억하고 있니? 정답을 눌러 봐!</p>
+  <div class="bubble">다 맞히면 너는 오늘부터 <b>래브라도 박사</b>야! 틀려도 괜찮아, 다시 눌러 보면 돼~ 🐾</div>
+  <div id="quizBox"></div>
+  <div class="score" id="score">점수: 0 / 8 🦴</div>
+</section>
+</main>
+
+<footer><span>🐶 래브라도 백과사전 · 초등학생 친구들을 위해 만들었어요 💛</span></footer>
+
+<script>
+const QUIZ = [
+  {q:"래브라도의 고향은 어느 나라일까?", o:["🇯🇵 일본","🇨🇦 캐나다","🇧🇷 브라질"], a:1, e:"맞아! 캐나다 뉴펀들랜드에서 왔어."},
+  {q:"래브라도의 털 색깔이 아닌 것은?", o:["검정","노랑","초록","초콜릿"], a:2, e:"정답! 초록색 래브라도는 없어~"},
+  {q:"래브라도가 정말 잘하는 운동은?", o:["🏊 수영","🧗 암벽 타기","⛷️ 스키"], a:0, e:"맞아! 물갈퀴 발과 수달 꼬리 덕분이야."},
+  {q:"래브라도에게 절대 주면 안 되는 음식은?", o:["강아지 사료","🍫 초콜릿","물"], a:1, e:"정답! 초콜릿은 강아지에게 독이야."},
+  {q:"눈이 불편한 사람을 도와주는 강아지를 뭐라고 할까?", o:["안내견","썰매견","경주견"], a:0, e:"맞아! 래브라도는 멋진 안내견이야."},
+  {q:"래브라도의 꼬리는 어떤 동물 꼬리를 닮았다고 할까?", o:["🐿️ 다람쥐","🦦 수달","🐒 원숭이"], a:1, e:"정답! 굵고 튼튼한 '수달 꼬리'야."},
+  {q:"래브라도는 보통 몇 살쯤까지 살까?", o:["3~4살","10~12살","50살"], a:1, e:"맞아! 그러니까 오래오래 사랑해 줘야 해."},
+  {q:"래브라도가 살찌기 쉬운 이유는?", o:["잠을 너무 안 자서","먹는 걸 정말 좋아해서","물을 많이 마셔서"], a:1, e:"정답! 먹보라서 밥은 적당히 줘야 해."}
+];
+let score = 0;
+const box = document.getElementById('quizBox');
+QUIZ.forEach((item, i) => {
+  const d = document.createElement('div'); d.className = 'q';
+  d.innerHTML = `<h3>Q${i+1}. ${item.q}</h3><div class="opts"></div><div class="msg"></div>`;
+  const opts = d.querySelector('.opts'), msg = d.querySelector('.msg'); let solved = false;
+  item.o.forEach((t, j) => {
+    const b = document.createElement('button'); b.className = 'btn'; b.textContent = t;
+    b.onclick = () => {
+      if (solved) return;
+      if (j === item.a) {
+        solved = true; b.classList.add('right'); msg.textContent = '⭕ ' + item.e;
+        score++; document.getElementById('score').textContent = `점수: ${score} / ${QUIZ.length} 🦴`;
+        confetti(score === QUIZ.length ? 60 : 12);
+        if (score === QUIZ.length) document.getElementById('score').textContent = `🎉 ${QUIZ.length} / ${QUIZ.length} 만점! 너는 래브라도 박사야! 🎓🐶`;
+      } else { b.classList.add('wrong'); msg.textContent = '❌ 아쉬워! 다른 답을 눌러 볼까?'; setTimeout(()=>b.classList.remove('wrong'),400); }
+    };
+    opts.appendChild(b);
+  });
+  box.appendChild(d);
+});
+
+function confetti(n){
+  const em = ['🐾','🦴','⭐','💛','🎉','🐶'];
+  for (let k=0;k<n;k++){
+    const s = document.createElement('div'); s.className='confetti';
+    s.textContent = em[Math.floor(Math.random()*em.length)];
+    s.style.left = Math.random()*100+'vw'; s.style.animationDuration = (1.5+Math.random()*2)+'s';
+    document.body.appendChild(s); setTimeout(()=>s.remove(), 4000);
+  }
+}
+
+/* page navigation */
+const pages = [...document.querySelectorAll('.page')];
+const navBtns = [...document.querySelectorAll('#nav button')];
+function go(id, scroll){
+  if (!document.getElementById(id)) id = pages[0].id;
+  pages.forEach(p => p.classList.toggle('show', p.id === id));
+  navBtns.forEach(b => b.classList.toggle('active', b.dataset.go === id));
+  history.replaceState(null, '', '#' + id);
+  if (scroll) document.getElementById('nav').scrollIntoView({behavior:'smooth'});
+}
+navBtns.forEach(b => b.onclick = () => go(b.dataset.go, true));
+
+/* prev / next buttons on each page */
+pages.forEach((p, i) => {
+  const pg = document.createElement('div'); pg.className = 'pager';
+  const prev = pages[i-1], next = pages[i+1];
+  const label = id => (navBtns.find(b=>b.dataset.go===id)||{}).textContent || '';
+  pg.innerHTML = (prev ? `<button class="btn" data-to="${prev.id}">◀ ${label(prev.id)}</button>` : '<span></span>') +
+                 (next ? `<button class="btn" data-to="${next.id}">${label(next.id)} ▶</button>` : '');
+  pg.querySelectorAll('button').forEach(b => b.onclick = () => go(b.dataset.to, true));
+  p.appendChild(pg);
+});
+
+/* flip cards & checklist */
+document.querySelectorAll('.flip').forEach(f => {
+  const t = () => f.classList.toggle('flipped');
+  f.addEventListener('click', t);
+  f.addEventListener('keydown', e => { if (e.key==='Enter'||e.key===' ') { e.preventDefault(); t(); } });
+});
+document.querySelectorAll('ul.checklist li').forEach(li => li.onclick = () => li.classList.toggle('done'));
+
+/* photo lightbox */
+const lb = document.createElement('div'); lb.className = 'lightbox';
+lb.innerHTML = '<img alt=""><p></p>'; document.body.appendChild(lb);
+document.querySelectorAll('.photo').forEach(f => f.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const img = f.querySelector('img');
+  const big = lb.querySelector('img');
+  big.onerror = () => { if (big.src !== img.src) big.src = img.src; };
+  big.src = img.src.replace('/500px-', '/960px-');
+  lb.querySelector('img').alt = img.alt;
+  lb.querySelector('p').textContent = (f.querySelector('.tag')?.textContent || '') + ' · ' + f.querySelector('figcaption').firstChild.textContent;
+  lb.classList.add('open');
+}));
+lb.onclick = () => lb.classList.remove('open');
+document.addEventListener('keydown', e => { if (e.key === 'Escape') lb.classList.remove('open'); });
+
+go(location.hash.slice(1) || 'intro');
+</script>
+</body>
+</html>
